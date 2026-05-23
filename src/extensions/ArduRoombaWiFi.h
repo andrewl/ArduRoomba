@@ -16,8 +16,8 @@
 
 #include "../ArduRoomba.h"
 
-// WiFi operating modes
-enum class WiFiMode : uint8_t {
+// WiFi operating modes (prefixed to avoid conflict with platform WiFiMode enums)
+enum class RoombaWiFiMode : uint8_t {
   AP,      // Access Point - Roomba creates its own network
   CLIENT   // Client - Roomba connects to existing network
 };

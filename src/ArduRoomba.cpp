@@ -177,7 +177,7 @@ bool ArduRoomba::initSerial() {
     }
     _serial = new HardwareSerialAdapter(&Serial1);
   #elif defined(ESP32) || defined(ESP8266)
-    // ESP32/ESP8266: Use hardware serial if specified, default to Serial2 on ESP32
+    // ESP32/ESP8266: Use hardware serial if specified, otherwise SoftwareSerial on ESP8266
     if (_config.useHardwareSerial && _config.hwSerial) {
       _serial = new HardwareSerialAdapter(_config.hwSerial);
       if (_debug) {
@@ -190,9 +190,14 @@ bool ArduRoomba::initSerial() {
           Serial.println("ArduRoomba: Using Serial2 (default for ESP32)");
         }
       #else
-        _serial = new HardwareSerialAdapter(&Serial);
+        // ESP8266: use SoftwareSerial on the specified pins so that Serial
+        // remains free for debug output via USB
+        _serial = new SoftwareSerialAdapter(_config.rxPin, _config.txPin);
         if (_debug) {
-          Serial.println("ArduRoomba: Using Serial (ESP8266)");
+          Serial.print("ArduRoomba: Using SoftwareSerial on pins ");
+          Serial.print(_config.rxPin);
+          Serial.print(", ");
+          Serial.println(_config.txPin);
         }
       #endif
     }

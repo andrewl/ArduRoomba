@@ -14,7 +14,8 @@
 #include <Arduino.h>
 
 // Include SoftwareSerial on platforms that support it
-#if !defined(ESP32) && !defined(ESP8266) && !defined(ARDUINO_UNOWIFIR4) && !defined(ARDUINO_UNOR4_WIFI)
+// ESP8266 supports SoftwareSerial; ESP32 and Uno R4 WiFi do not
+#if !defined(ESP32) && !defined(ARDUINO_UNOWIFIR4) && !defined(ARDUINO_UNOR4_WIFI)
   #include <SoftwareSerial.h>
 #endif
 
@@ -90,9 +91,9 @@ public:
 
 /**
  * SoftwareSerial adapter for boards without extra hardware serial
- * Note: Not available on ESP32, ESP8266, or Uno R4 WiFi
+ * Note: Not available on ESP32 or Uno R4 WiFi; available on ESP8266
  */
-#if !defined(ESP32) && !defined(ESP8266) && !defined(ARDUINO_UNOWIFIR4) && !defined(ARDUINO_UNOR4_WIFI)
+#if !defined(ESP32) && !defined(ARDUINO_UNOWIFIR4) && !defined(ARDUINO_UNOR4_WIFI)
 class SoftwareSerialAdapter : public RoombaSerial {
 public:
   SoftwareSerialAdapter(uint8_t rxPin, uint8_t txPin);

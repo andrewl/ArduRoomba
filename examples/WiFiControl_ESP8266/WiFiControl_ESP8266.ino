@@ -51,7 +51,7 @@ const int LED_PIN = 2;  // GPIO 2 = D4 on NodeMCU (active LOW)
 bool ledState = false;
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(9600);
   delay(1000);
 
   pinMode(LED_PIN, OUTPUT);

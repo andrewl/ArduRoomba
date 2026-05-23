@@ -8,7 +8,7 @@
 #if defined(ESP8266)
 
 ArduRoombaESP8266WiFi::ArduRoombaESP8266WiFi(ArduRoomba& roomba)
-  : ArduRoombaWiFi(roomba), _server(nullptr), _wifiMode(WiFiMode::AP), _connected(false) {
+  : ArduRoombaWiFi(roomba), _server(nullptr), _wifiMode(RoombaWiFiMode::AP), _connected(false) {
 }
 
 ArduRoombaESP8266WiFi::~ArduRoombaESP8266WiFi() {
@@ -19,9 +19,7 @@ bool ArduRoombaESP8266WiFi::beginAP(const char* ssid, const char* password) {
   Serial.print("Creating WiFi AP: ");
   Serial.println(ssid);
 
-  _wifiMode = WiFiMode::AP;
-
-  // Create access point
+  _wifiMode = RoombaWiFiMode::AP;
   bool success;
   if (password && strlen(password) > 0) {
     success = WiFi.softAP(ssid, password);
@@ -48,7 +46,7 @@ bool ArduRoombaESP8266WiFi::beginClient(const char* ssid, const char* password) 
   Serial.print("Connecting to WiFi: ");
   Serial.println(ssid);
 
-  _wifiMode = WiFiMode::CLIENT;
+  _wifiMode = RoombaWiFiMode::CLIENT;
 
   // Connect to WiFi
   WiFi.begin(ssid, password);
@@ -82,7 +80,7 @@ void ArduRoombaESP8266WiFi::end() {
     _server = nullptr;
   }
 
-  if (_wifiMode == WiFiMode::AP) {
+  if (_wifiMode == RoombaWiFiMode::AP) {
     WiFi.softAPdisconnect(true);
   } else {
     WiFi.disconnect(true);
@@ -92,18 +90,17 @@ void ArduRoombaESP8266WiFi::end() {
 }
 
 bool ArduRoombaESP8266WiFi::isConnected() const {
-  if (_wifiMode == WiFiMode::CLIENT) {
-    return WiFi.status() == WL_CONNECTED;
+  if (_wifiMode == RoombaWiFiMode::CLIENT) {
   }
   return _connected;
 }
 
 String ArduRoombaESP8266WiFi::getModeString() const {
-  return _wifiMode == WiFiMode::AP ? "AP" : "Client";
+  return _wifiMode == RoombaWiFiMode::AP ? "AP" : "Client";
 }
 
 String ArduRoombaESP8266WiFi::getIPAddress() const {
-  if (_wifiMode == WiFiMode::AP) {
+  if (_wifiMode == RoombaWiFiMode::AP) {
     return WiFi.softAPIP().toString();
   }
   return WiFi.localIP().toString();
@@ -114,7 +111,7 @@ String ArduRoombaESP8266WiFi::getMACAddress() const {
 }
 
 int ArduRoombaESP8266WiFi::getRSSI() const {
-  if (_wifiMode == WiFiMode::CLIENT && WiFi.status() == WL_CONNECTED) {
+  if (_wifiMode == RoombaWiFiMode::CLIENT && WiFi.status() == WL_CONNECTED) {
     return WiFi.RSSI();
   }
   return 0;
@@ -151,7 +148,7 @@ void ArduRoombaESP8266WiFi::handleClient() {
 
 void ArduRoombaESP8266WiFi::handleRoot() {
   String html = generateControlPage();
-  _server->send(200, "text/html", html);
+  _server->send(200, "text/html; charset=utf-8", html);
 }
 
 void ArduRoombaESP8266WiFi::handleCommand() {
